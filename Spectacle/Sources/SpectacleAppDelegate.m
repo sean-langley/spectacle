@@ -1,4 +1,5 @@
 #import "SpectacleAppDelegate.h"
+#import "SpectaclePermissionGuide.h"
 
 #import "SpectacleAccessibilityElement.h"
 #import "SpectacleDefaultShortcutHelpers.h"
@@ -112,7 +113,19 @@
   }
   [self updateShortcutMenuItems];
   if (!AXIsProcessTrustedWithOptions(NULL)) {
-    [[NSApplication sharedApplication] runModalForWindow:self.accessiblityAccessDialogWindow];
+    NSWindow *guide = self.accessiblityAccessDialogWindow;
+    NSInteger major = NSProcessInfo.processInfo.operatingSystemVersion.majorVersion;
+    SpectacleConfigurePermissionGuide(guide.contentView, major, NSApp.applicationIconImage, self);
+    [guide center];
+    NSTimer *timer = [NSTimer timerWithTimeInterval:1 repeats:YES block:^(NSTimer *timer) {
+      if (AXIsProcessTrusted() && NSApp.modalWindow == guide) {
+        [NSApp stopModal];
+      }
+    }];
+    [NSRunLoop.mainRunLoop addTimer:timer forMode:NSModalPanelRunLoopMode];
+    [NSApp runModalForWindow:guide];
+    [timer invalidate];
+    [guide orderOut:nil];
   }
 }
 
@@ -270,11 +283,14 @@
   [NSUserDefaults.standardUserDefaults setObject:_disabledApplications.allObjects forKey:@"DisabledApplications"];
 }
 
+- (IBAction)revealSpectacle:(id)sender
+{
+  [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[NSBundle.mainBundle.bundleURL]];
+}
+
 - (IBAction)openSystemPreferences:(id)sender
 {
-  [NSApp stopModal];
-  [self.accessiblityAccessDialogWindow orderOut:self];
-  NSURL *settings = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"];
+  NSURL *settings = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"];
   if (![NSWorkspace.sharedWorkspace openURL:settings]) {
     AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)@{(__bridge NSString *)kAXTrustedCheckOptionPrompt: @YES});
   }

@@ -1,9 +1,18 @@
+#import "SpectacleAppDelegate.h"
+#import "SpectaclePermissionGuide.h"
 #import "SpectacleWindowPositionCalculator.h"
 #import "SpectacleWindowPositionCalculationResult.h"
 
 int main(void)
 {
   @autoreleasepool {
+    for (NSNumber *version in @[@13, @15, @26, @27, @28]) {
+      NSString *expected = version.integerValue < 27 ? @"Accessibility" : @"Device Control and Data Access";
+      if (![SpectaclePermissionPane(version.integerValue) isEqualToString:expected]) {
+        NSLog(@"Wrong permission pane for macOS %@", version);
+        return 1;
+      }
+    }
     SpectacleWindowPositionCalculator *calculator =
         [[SpectacleWindowPositionCalculator alloc] initWithErrorHandler:^(NSString *message) {
           NSLog(@"JavaScript error: %@", message);

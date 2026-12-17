@@ -50,6 +50,7 @@
 - (IBAction)disableOrEnableShortcutsForAnHour:(id)sender;
 - (IBAction)disableOrEnableShortcutsForApplication:(id)sender;
 
+- (IBAction)revealSpectacle:(id)sender;
 - (IBAction)openSystemPreferences:(id)sender;
 
 @end

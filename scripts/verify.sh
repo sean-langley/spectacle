@@ -14,7 +14,7 @@ codesign --verify --all-architectures --strict --verbose=2 "$app"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp -R "$app/Contents/Resources/Window Position Calculations" "$tmp/"
-xcrun clang -fobjc-arc -ISpectacle/Sources -framework Foundation -framework CoreGraphics \
+xcrun clang -fobjc-arc -ISpectacle/Sources -framework Cocoa -framework CoreGraphics \
   -framework JavaScriptCore scripts/SmokeTests.m \
   Spectacle/Sources/Spectacle{JavaScriptEnvironment,WindowAction,WindowPositionCalculat{or,ionRegistry,ionResult}}.m \
   -o "$tmp/SmokeTests"
