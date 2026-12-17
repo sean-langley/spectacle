@@ -4,7 +4,7 @@
 
 #import "SpectacleAccessibilityElement.h"
 #import "SpectacleDefaultShortcutHelpers.h"
-#import "SpectacleLoginItemHelper.h"
+#import <ServiceManagement/ServiceManagement.h>
 #import "SpectacleRegisteredShortcutValidator.h"
 #import "SpectacleShortcut.h"
 #import "SpectacleShortcutManager.h"
@@ -37,7 +37,6 @@
 - (void)windowDidLoad
 {
   NSNotificationCenter *notificationCenter = [NSNotificationCenter defaultCenter];
-  NSInteger loginItemEnabledState = NSOffState;
   BOOL isStatusItemEnabled = [NSUserDefaults.standardUserDefaults boolForKey:@"StatusItemEnabled"];
   _shortcutRecorders = @{
                          @"MoveToCenter": _moveToCenterShortcutRecorder,
@@ -68,10 +67,7 @@
                          selector:@selector(loadRegisteredShortcuts)
                              name:@"SpectacleRestoreDefaultShortcutsNotification"
                            object:nil];
-  if ([SpectacleLoginItemHelper isLoginItemEnabledForBundle:NSBundle.mainBundle]) {
-    loginItemEnabledState = NSOnState;
-  }
-  self.loginItemEnabled.state = loginItemEnabledState;
+  [self refreshLoginItemState];
   [self.statusItemEnabled selectItemWithTag:isStatusItemEnabled ? 0 : 1];
   self.window.title = [@"Spectacle " stringByAppendingString:SpectacleUtilities.applicationVersion];
   self.footerView.wantsLayer = YES;
@@ -141,14 +137,28 @@ didClearExistingShortcut:(SpectacleShortcut *)shortcut
   }];
 }
 
+- (void)refreshLoginItemState
+{
+  self.loginItemEnabled.state = SMAppService.mainAppService.status == SMAppServiceStatusEnabled
+      ? NSControlStateValueOn : NSControlStateValueOff;
+}
+
 - (IBAction)toggleLoginItem:(id)sender
 {
-  NSBundle *applicationBundle = NSBundle.mainBundle;
-  if (self.loginItemEnabled.state == NSOnState) {
-    [SpectacleLoginItemHelper enableLoginItemForBundle:applicationBundle];
+  SMAppService *service = SMAppService.mainAppService;
+  BOOL enable = self.loginItemEnabled.state == NSControlStateValueOn;
+  NSError *error = nil;
+  if (enable && service.status == SMAppServiceStatusRequiresApproval) {
+    [SMAppService openSystemSettingsLoginItems];
   } else {
-    [SpectacleLoginItemHelper disableLoginItemForBundle:applicationBundle];
+    BOOL success = enable ? [service registerAndReturnError:&error] : [service unregisterAndReturnError:&error];
+    if (!success && error) {
+      [NSApp presentError:error];
+    } else if (enable && service.status == SMAppServiceStatusRequiresApproval) {
+      [SMAppService openSystemSettingsLoginItems];
+    }
   }
+  [self refreshLoginItemState];
 }
 
 - (IBAction)toggleStatusItem:(id)sender

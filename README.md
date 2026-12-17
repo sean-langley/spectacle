@@ -1,20 +1,27 @@
-# Spectacle
+# Spectacle for Intel and Apple silicon
 
-[![Build Status](https://travis-ci.org/eczarny/spectacle.svg?branch=master)](https://travis-ci.org/eczarny/spectacle)
+This independent fork of [Spectacle](https://github.com/eczarny/spectacle) organizes macOS windows with keyboard shortcuts. Version 1.3.0 is a development build for macOS 13 and later. The Release app includes arm64 and x86_64 code.
 
-Easily organize windows without using a mouse.
+## Build and verify
 
-## Important Note
+With full Xcode selected, run these commands from the repository root. The app uses system frameworks only.
 
-**This project is not being actively maintained.** Unfortunately, after almost a decade of on-and-off development I can no longer dedicate the time needed to be a responsible maintainer of this project. Spectacle will remain available for download but please use at your own risk. The source code will continue to be free and open to anyone, so feel free to make Spectacle your own.
+```sh
+xcodebuild -project Spectacle.xcodeproj -scheme Spectacle -configuration Release \
+  -destination 'generic/platform=macOS' -derivedDataPath build build
+./scripts/verify.sh
+```
 
-Thanks to all the folks that have made Spectacle the first app they install a new Mac!
+The script checks both architectures and the code signature, then exercises four window calculations using the bundled JavaScript on the host CPU. The historical SpectacleSpecs suite still requires the test dependencies in Cartfile.
 
-_Spectacle users have recommended [Rectangle](https://github.com/rxhanson/Rectangle) as an open source alternative._
+## Try the development build
 
-## System requirements
+1. Quit the original Spectacle so the two copies do not compete for global shortcuts.
+2. Put `build/Build/Products/Release/Spectacle.app` in a stable location separate from the original, then open it. Local builds use ad hoc signing. They have no Developer ID signature, notarization or automatic updates.
+3. Enable the new app in System Settings → Privacy & Security → Accessibility. Reopen it if needed. Rebuilding can require granting access again.
+4. In a resizable Finder window, try the left and right shortcuts, then undo. Check the menu bar preferences to see the active key bindings.
 
-Spectacle [0.8.6][1] is the last version to support Mac OS X 10.7; future releases will only support 10.9 or greater. Folks wishing to stay on 10.7 should download [0.8.6][1]. Those looking for a version of Spectacle that supports 10.6 can still download [0.7][2].
+The fork uses `io.github.sean-langley.Spectacle` for preferences and stores shortcuts in `~/Library/Application Support/io.github.sean-langley.Spectacle/Shortcuts.json`. To reuse custom shortcuts, quit both apps and copy the original `~/Library/Application Support/Spectacle/Shortcuts.json` into the new folder, backing up any existing file first.
 
 ## Keyboard Shortcuts
 
@@ -83,26 +90,11 @@ To work around the limitations imposed on Terminal windows Spectacle will first 
 
 Most applications built with the Cocoa frameworks can be readily manipulated via the _OS X Accessibility Protocol_; allowing Spectacle to interact with nearly every window it encounters. Unfortunately this is not always the case. Spectacle will be unable to manipulate the windows of applications that build their user interfaces in unexpected ways.
 
-## Building and running
-
-Spectacle uses [Carthage][5]. Before building Spectacle in Xcode run:
-
-    $ carthage bootstrap --platform Mac
-
-Once Carthage builds Spectacle's dependencies open the Xcode project:
-
-    $ open Spectacle.xcodeproj
-
-After Xcode finishes loading the workspace press &#8984;R to run Spectacle.
-
 # License
 
 Copyright (c) 2017 Eric Czarny.
 
 Spectacle should be accompanied by a LICENSE file containing the license relevant to this distribution.
 
-[1]: https://s3.amazonaws.com/spectacle/downloads/Spectacle+0.8.6.zip
-[2]: https://s3.amazonaws.com/spectacle/downloads/Spectacle+0.7.zip
 [3]: http://support.apple.com/kb/ht1343
 [4]: https://developer.apple.com/library/mac/documentation/Accessibility/Conceptual/AccessibilityMacOSX/OSXAXmodel.html
-[5]: https://github.com/Carthage/Carthage

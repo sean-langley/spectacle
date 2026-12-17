@@ -1,0 +1,36 @@
+#import "SpectacleWindowPositionCalculator.h"
+#import "SpectacleWindowPositionCalculationResult.h"
+
+int main(void)
+{
+  @autoreleasepool {
+    SpectacleWindowPositionCalculator *calculator =
+        [[SpectacleWindowPositionCalculator alloc] initWithErrorHandler:^(NSString *message) {
+          NSLog(@"JavaScript error: %@", message);
+          exit(1);
+        }];
+    CGRect screen = CGRectMake(0, 0, 1200, 800);
+    struct {
+      NSString *action;
+      CGRect expected;
+    } cases[] = {
+      {kSpectacleWindowActionLeftHalf, CGRectMake(0, 0, 600, 800)},
+      {kSpectacleWindowActionRightHalf, CGRectMake(600, 0, 600, 800)},
+      {kSpectacleWindowActionFullscreen, screen},
+      {kSpectacleWindowActionCenter, CGRectMake(400, 250, 400, 300)},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+      SpectacleWindowPositionCalculationResult *result =
+          [calculator calculateWindowRect:CGRectMake(10, 20, 400, 300)
+               visibleFrameOfSourceScreen:screen
+          visibleFrameOfDestinationScreen:screen
+                                   action:cases[i].action];
+      if (!result || !CGRectEqualToRect(result.windowRect, cases[i].expected)) {
+        NSLog(@"Unexpected position for %@", cases[i].action);
+        return 1;
+      }
+      NSLog(@"Passed %@", cases[i].action);
+    }
+  }
+  return 0;
+}
