@@ -7,6 +7,15 @@ int main(void)
 {
   @autoreleasepool {
     for (NSNumber *version in @[@13, @15, @26, @27, @28]) {
+      NSArray<NSURL *> *routes = SpectaclePermissionURLs(version.integerValue);
+      NSString *extension = @"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility";
+      NSString *legacy = @"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility";
+      if (routes.count != 2 ||
+          ![routes.firstObject.absoluteString isEqualToString:version.integerValue >= 27 ? extension : legacy] ||
+          ![routes.lastObject.absoluteString isEqualToString:version.integerValue >= 27 ? legacy : extension]) {
+        NSLog(@"Wrong permission URL order for macOS %@", version);
+        return 1;
+      }
       NSString *expected = version.integerValue < 27 ? @"Accessibility" : @"Device Control and Data Access";
       if (![SpectaclePermissionPane(version.integerValue) isEqualToString:expected]) {
         NSLog(@"Wrong permission pane for macOS %@", version);

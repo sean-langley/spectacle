@@ -6,6 +6,14 @@ static inline NSString *SpectaclePermissionPane(NSInteger major)
   return major >= 27 ? @"Device Control and Data Access" : @"Accessibility";
 }
 
+// Both Settings routes retain the Privacy_Accessibility anchor after the rename.
+static inline NSArray<NSURL *> *SpectaclePermissionURLs(NSInteger major)
+{
+  NSURL *extension = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"];
+  NSURL *legacy = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"];
+  return major >= 27 ? @[extension, legacy] : @[legacy, extension];
+}
+
 static inline void SpectacleGuideLabel(NSView *parent, NSString *text, NSRect frame, CGFloat size, BOOL bold)
 {
   NSTextField *label = [NSTextField wrappingLabelWithString:text];
@@ -52,8 +60,7 @@ static inline void SpectacleConfigurePermissionGuide(NSView *view, NSInteger maj
   SpectacleGuideLabel(view, @"Allow Spectacle to move and resize windows", NSMakeRect(32, 411, 540, 30), 21, YES);
   SpectacleGuideLabel(view, [NSString stringWithFormat:@"macOS %ld    /    System Settings → Privacy & Security", (long)major],
                       NSMakeRect(32, 378, 540, 24), 14, NO);
-  NSString *step = major >= 27 ? @"1. Scroll to Device Control and Data Access and open it." :
-                                  @"1. Scroll to Accessibility in the Privacy & Security pane.";
+  NSString *step = [NSString stringWithFormat:@"1. Click Open System Settings to go to %@.", pane];
   SpectacleGuideLabel(view, step, NSMakeRect(32, 342, 540, 23), 14, YES);
   SpectacleGuideLabel(view, @"2. Turn on Spectacle and authenticate if asked. This grants broad access to control other apps. Only allow a copy you trust.",
                       NSMakeRect(32, 291, 536, 47), 14, NO);

@@ -1,6 +1,6 @@
 # Spectacle for Intel and Apple silicon
 
-This independent fork of [Spectacle](https://github.com/eczarny/spectacle) organizes macOS windows with keyboard shortcuts. Version 1.3.1 is a development build for macOS 13 and later. The Release app includes arm64 and x86_64 code.
+This independent fork of [Spectacle](https://github.com/eczarny/spectacle) organizes macOS windows with keyboard shortcuts. Version 1.3.2 is a development build for macOS 13 and later. The Release app includes arm64 and x86_64 code.
 
 ## Build and verify
 
@@ -18,7 +18,7 @@ The script checks both architectures and the code signature, then exercises four
 
 1. Quit the original Spectacle so the two copies do not compete for global shortcuts.
 2. Put `build/Build/Products/Release/Spectacle.app` in a stable location separate from the original, then open it. Local builds use ad hoc signing. They have no Developer ID signature, notarization or automatic updates.
-3. In System Settings → Privacy & Security, open **Device Control and Data Access** on macOS 27 or later, or **Accessibility** on macOS 13–26. Turn on Spectacle and authenticate if asked. This grants broad control over other apps. If Spectacle is missing or appears twice, use **Show in Finder** in the guide to identify the running copy, then use **+** in Settings to select it. The guide closes when macOS reports access. Reopen Spectacle if prompted. Rebuilding can require granting access again.
+3. Click **Open System Settings** to jump to the permission pane. If Settings opens elsewhere, go to Privacy & Security and choose **Device Control and Data Access** on macOS 27 or later, or **Accessibility** on macOS 13–26. Turn on Spectacle and authenticate if asked. This grants broad control over other apps. If Spectacle is missing or appears twice, use **Show in Finder** in the guide to identify the running copy, then use **+** in Settings to select it. The guide closes when macOS reports access. Reopen Spectacle if prompted. Rebuilding can require granting access again.
 4. In a resizable Finder window, try the left and right shortcuts, then undo. Check the menu bar preferences to see the active key bindings.
 
 The fork uses `io.github.sean-langley.Spectacle` for preferences and stores shortcuts in `~/Library/Application Support/io.github.sean-langley.Spectacle/Shortcuts.json`. To reuse custom shortcuts, quit both apps and copy the original `~/Library/Application Support/Spectacle/Shortcuts.json` into the new folder, backing up any existing file first.

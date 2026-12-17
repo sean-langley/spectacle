@@ -290,10 +290,13 @@
 
 - (IBAction)openSystemPreferences:(id)sender
 {
-  NSURL *settings = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"];
-  if (![NSWorkspace.sharedWorkspace openURL:settings]) {
-    AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)@{(__bridge NSString *)kAXTrustedCheckOptionPrompt: @YES});
+  NSInteger major = NSProcessInfo.processInfo.operatingSystemVersion.majorVersion;
+  for (NSURL *url in SpectaclePermissionURLs(major)) {
+    if ([NSWorkspace.sharedWorkspace openURL:url]) {
+      return;
+    }
   }
+  AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)@{(__bridge NSString *)kAXTrustedCheckOptionPrompt: @YES});
 }
 
 - (void)dealloc
