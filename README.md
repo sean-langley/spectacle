@@ -1,6 +1,6 @@
 # Spectacle for Intel and Apple silicon
 
-This independent fork of [Spectacle](https://github.com/eczarny/spectacle) organizes macOS windows with keyboard shortcuts. Version 1.3.3 is a development build for macOS 13 and later. The Release app includes arm64 and x86_64 code.
+This independent fork of [Spectacle](https://github.com/eczarny/spectacle) organizes macOS windows with keyboard shortcuts. Version 1.3.4 is a development build for macOS 13 and later. The Release app includes arm64 and x86_64 code.
 
 ## Build and verify
 

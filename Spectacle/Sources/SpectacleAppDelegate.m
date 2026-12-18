@@ -1,4 +1,5 @@
 #import "SpectacleAppDelegate.h"
+#import <os/log.h>
 #import "SpectaclePermissionGuide.h"
 
 #import "SpectacleAccessibilityElement.h"
@@ -112,7 +113,9 @@
     [self enableStatusItem];
   }
   [self updateShortcutMenuItems];
-  if (!AXIsProcessTrustedWithOptions(NULL)) {
+  BOOL hasWindowAccess = AXIsProcessTrusted();
+  os_log(OS_LOG_DEFAULT, "Spectacle window control at launch: %{public}s", hasWindowAccess ? "allowed" : "not granted");
+  if (!hasWindowAccess) {
     NSWindow *guide = self.accessiblityAccessDialogWindow;
     NSInteger major = NSProcessInfo.processInfo.operatingSystemVersion.majorVersion;
     SpectacleConfigurePermissionGuide(guide.contentView, major, NSApp.applicationIconImage, self);
