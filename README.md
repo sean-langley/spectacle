@@ -14,10 +14,24 @@ xcodebuild -project Spectacle.xcodeproj -scheme Spectacle -configuration Release
 
 The script checks both architectures and the code signature, then exercises four window calculations using the bundled JavaScript on the host CPU. The historical SpectacleSpecs suite still requires the test dependencies in Cartfile.
 
+## Sign updates
+
+For personal builds, use the same dedicated local code signing certificate and bundle ID for every update. Set the certificate fingerprint once per checkout, then run the release script for each build. The certificate and private key must already exist in your keychain.
+
+```sh
+security find-identity -p codesigning
+git config --local spectacle.localSigningIdentity YOUR_CERTIFICATE_SHA1
+./scripts/release.sh local
+```
+
+Install the app from `build/releases/Spectacle-<version>-local.zip` in the same location each time. The first switch from ad hoc signing may require granting access again. A stable identity helps macOS recognize later versions. A self-signed build is for local use only and has no Apple notarization. Keep the original keychain identity. Creating another certificate with the same name changes the identity.
+
+For distribution, use a Developer ID Application identity and a matching Apple notary service profile stored with `xcrun notarytool store-credentials`. Set `DEVELOPER_ID_SHA1`, `APPLE_TEAM_ID` and `NOTARY_PROFILE` in the environment, then run `./scripts/release.sh notarized`. This submits the signed app to Apple, checks acceptance, staples and validates the ticket, and runs Gatekeeper assessment before packaging. Switching to Developer ID may require fresh permission.
+
 ## Try the development build
 
 1. Quit the original Spectacle so the two copies do not compete for global shortcuts.
-2. Put `build/Build/Products/Release/Spectacle.app` in a stable location separate from the original, then open it. Local builds use ad hoc signing. They have no Developer ID signature, notarization or automatic updates.
+2. Put `build/Build/Products/Release/Spectacle.app` in a stable location separate from the original, then open it. Direct Xcode builds use ad hoc signing. They have no Developer ID signature, notarization or automatic updates.
 3. Click **Open System Settings** to jump to the permission pane. If Settings opens elsewhere, go to Privacy & Security and choose **Device Control and Data Access** on macOS 27 or later, or **Accessibility** on macOS 13–26. Turn on Spectacle and authenticate if asked. This grants broad control over other apps. If Spectacle is missing or appears twice, use **Show in Finder** in the guide to identify the running copy, then use **+** in Settings to select it. The guide closes when macOS reports access. Reopen Spectacle if prompted. Rebuilding can require granting access again.
 4. In a resizable Finder window, try the left and right shortcuts, then undo. Check the menu bar preferences to see the active key bindings.
 
