@@ -2,6 +2,8 @@
 
 ## Spectacle is distributed under the MIT License:
 
+Copyright (c) 2026 Sean Langley
+
 Copyright (c) 2017 Eric Czarny <eczarny@gmail.com>
 
 Permission  is hereby granted, free of charge, to any person obtaining a copy of

@@ -1,6 +1,6 @@
 # Spectacle for Intel and Apple silicon
 
-This independent fork of [Spectacle](https://github.com/eczarny/spectacle) organizes macOS windows with keyboard shortcuts. Version 1.3.2 is a development build for macOS 13 and later. The Release app includes arm64 and x86_64 code.
+This independent fork of [Spectacle](https://github.com/eczarny/spectacle) organizes macOS windows with keyboard shortcuts. Version 1.3.3 is a development build for macOS 13 and later. The Release app includes arm64 and x86_64 code.
 
 ## Build and verify
 
@@ -90,11 +90,15 @@ To work around the limitations imposed on Terminal windows Spectacle will first 
 
 Most applications built with the Cocoa frameworks can be readily manipulated via the _OS X Accessibility Protocol_; allowing Spectacle to interact with nearly every window it encounters. Unfortunately this is not always the case. Spectacle will be unable to manipulate the windows of applications that build their user interfaces in unexpected ways.
 
-# License
+## Credits and license
+
+Sean Langley added native Apple silicon support and updated Spectacle for modern macOS. Eric Czarny developed the original app. Iiro Jäppinen designed the icons and artwork.
+
+Copyright (c) 2026 Sean Langley.
 
 Copyright (c) 2017 Eric Czarny.
 
-Spectacle should be accompanied by a LICENSE file containing the license relevant to this distribution.
+Spectacle is available under the [MIT License](LICENSE.md).
 
 [3]: http://support.apple.com/kb/ht1343
 [4]: https://developer.apple.com/library/mac/documentation/Accessibility/Conceptual/AccessibilityMacOSX/OSXAXmodel.html
